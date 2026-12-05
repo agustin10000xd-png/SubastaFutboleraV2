@@ -1,0 +1,30 @@
+#app { position: relative; z-index: 1; padding: 0 clamp(16px, 2.4vw, 40px) 40px; }
+
+.tab-bar { display: flex; align-items: center; gap: clamp(16px, 2vw, 30px); height: 68px; }
+.tab-logo { width: 44px; height: 44px; transition: transform 0.5s var(--golpe); }
+.tab-bar:hover .tab-logo { transform: rotate(-14deg); }
+
+.tab-btn {
+  position: relative;
+  padding: 10px 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--cal-2);
+  transition: color 0.2s;
+}
+.tab-btn::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 4px;
+  background: var(--oro);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.35s var(--salida);
+}
+.tab-btn:hover:not(:disabled), .tab-btn.active { color: var(--cal); }
+.tab-btn.active::after { transform: none; }
+.tab-btn:disabled { opacity: 0.45; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: entrar 0.5s var(--salida); }
+@keyframes entrar { from { opacity: 0; transform: translateY(18px); } }

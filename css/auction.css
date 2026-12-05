@@ -1,0 +1,136 @@
+#tab-auction.active { display: flex; flex-direction: column; gap: 14px; }
+
+/* Recorrido de las 11 posiciones */
+.pool-remaining { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+.pool-pos { padding: 8px 2px 0; border-top: 4px solid var(--linea); color: var(--cal-2); transition: border-color 0.4s, color 0.4s; }
+.pool-pos b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 1; }
+.pool-pos small { font-size: 0.85rem; white-space: nowrap; }
+.pool-pos.done { border-color: var(--cesped); }
+.pool-pos.current-pos { border-color: var(--oro); color: var(--cal); }
+.pool-pos.current-pos b { color: var(--oro); }
+
+.auction-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(370px, 430px) 240px;
+  gap: 22px;
+}
+@media (min-width: 1101px) {
+  .auction-layout { height: calc(100dvh - 166px); min-height: 520px; }
+  .bid-section, .auction-sidebar { min-height: 0; }
+}
+
+/* Escenario */
+.silhouette-stage {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(11,34,25,0.45), rgba(11,34,25,0) 45%), url('../Imagenes/Fondo/cancha.jpg') center 78% / cover;
+}
+.stage-lights {
+  position: absolute; inset: -20% -10% 20%; z-index: -1; pointer-events: none;
+  background:
+    conic-gradient(from 160deg at 22% 0%, transparent 0 8deg, rgba(255,255,255,0.4) 17deg, transparent 27deg),
+    conic-gradient(from 172deg at 78% 0%, transparent 0 8deg, rgba(255,255,255,0.4) 17deg, transparent 27deg);
+  animation: reflectores 9s ease-in-out infinite alternate;
+}
+@keyframes reflectores { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+
+.stage-head { position: absolute; top: 20px; left: 24px; z-index: 1; text-shadow: 0 2px 16px rgba(11,34,25,0.9); }
+.stage-head h2 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); max-width: 7em; }
+.pool-info { margin-top: 8px; font-weight: 600; }
+
+.silhouette-wrap { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; padding-top: 24px; }
+.silhouette-img {
+  display: block; max-width: 100%; height: 100%; object-fit: contain; object-position: bottom;
+  filter: brightness(0) drop-shadow(0 0 14px rgba(255,255,255,0.75));
+  transform-origin: bottom;
+  animation: salir-tunel 0.8s var(--salida);
+}
+@keyframes salir-tunel { from { opacity: 0; transform: translateY(16%) scale(0.86); } }
+.silhouette-placeholder { width: 180px; color: #000; opacity: 0.3; animation: latir 1s ease-in-out infinite alternate; }
+.silhouette-placeholder svg { display: block; width: 100%; }
+@keyframes latir { to { opacity: 0.55; } }
+
+.price-display {
+  --pc: var(--cal-2);
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 12px 24px;
+  background: var(--noche);
+  border-top: 6px solid var(--pc);
+  transition: border-color 0.3s;
+}
+.price-label { font-size: 1.25rem; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.price-value { font-family: var(--font-display); font-weight: 900; font-size: clamp(4rem, 6.6vw, 6.4rem); line-height: 0.86; color: var(--oro); font-variant-numeric: tabular-nums; overflow: hidden; padding: 0.04em 0; }
+.price-value span { display: block; }
+
+/* Puja */
+.bid-section { display: flex; flex-direction: column; gap: 10px; }
+.bid-section h3, .auction-sidebar h3 { font-size: 1.5rem; }
+.bidders-list { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.bidder-row {
+  --pc: var(--cal);
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  padding: 11px 12px;
+  background: var(--tribuna);
+  border-radius: var(--radius);
+}
+.bidder-row.leading { background: color-mix(in srgb, var(--pc) 26%, var(--tribuna)); box-shadow: inset 0 0 0 2px var(--pc); }
+.bidder-row.flash { animation: destello 0.6s var(--salida); }
+@keyframes destello { from { background: var(--pc); } }
+.bidder-icon { width: 36px; height: 36px; flex-shrink: 0; object-fit: contain; }
+.bidder-row.leading .bidder-icon { animation: girar 3s linear infinite; }
+@keyframes girar { to { transform: rotate(1turn); } }
+.bidder-id { flex: 1; min-width: 0; }
+.bidder-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bidder-balance { font-size: 0.92rem; color: var(--cal-2); }
+.cant-afford .bidder-icon, .cant-afford .bidder-name { opacity: 0.55; }
+.bidder-actions { display: flex; gap: 6px; }
+.bidder-bid-btn, .buy-now-btn {
+  min-height: 46px; min-width: 76px; padding: 5px 10px; border-radius: 6px;
+  font-size: 0.88rem; font-weight: 600; line-height: 1.05;
+  transition: transform 0.12s, background 0.2s;
+}
+.bidder-actions b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1; }
+.bidder-bid-btn { background: var(--cal); color: var(--tinta); }
+.buy-now-btn { background: var(--oro); color: var(--tinta); }
+.bidder-bid-btn:hover:not(:disabled) { background: #fff; }
+.buy-now-btn:hover:not(:disabled) { background: var(--oro-claro); }
+.bidder-actions button:active:not(:disabled) { transform: scale(0.94); }
+.bidder-actions button:disabled { background: rgba(244,246,236,0.08); color: var(--cal-2); }
+
+/* Con poca gente las filas usan el espacio libre */
+@media (min-width: 1101px) {
+  .few .bidder-row { padding: 20px 16px; }
+  .few .bidder-icon { width: 52px; height: 52px; }
+  .few .bidder-name { font-size: 1.3rem; }
+  .few .bidder-actions button { min-height: 62px; min-width: 82px; }
+  .few .bidder-actions b { font-size: 1.7rem; }
+  /* Con mucha gente se compactan para que entren todos */
+  .bidders-list.many { gap: 5px; }
+  .many .bidder-row { padding: 3px 8px; line-height: 1.2; }
+  .many .bidder-icon { width: 28px; height: 28px; }
+  .many .bidder-actions button { min-height: 36px; padding: 4px 9px; }
+  .many .bidder-actions b { display: inline; font-size: 1.2rem; }
+}
+
+.skip-btn { padding: 13px; border: 1px solid var(--linea); border-radius: var(--radius); font-weight: 600; color: var(--cal-2); transition: color 0.2s, border-color 0.2s; }
+.skip-btn:hover:not(:disabled) { color: var(--roja); border-color: var(--roja); }
+.skip-btn:disabled { opacity: 0.45; }
+#advance-position-btn { color: var(--tinta); background: var(--oro); border-color: var(--oro); }
+
+@media (max-width: 1100px) {
+  .auction-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .silhouette-stage { grid-column: 1 / -1; height: min(62dvh, 620px); }
+}
+@media (max-width: 760px) {
+  .auction-layout { grid-template-columns: minmax(0, 1fr); }
+  .silhouette-stage { height: 54dvh; min-height: 340px; }
+  .pool-remaining { display: flex; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .pool-pos { flex: 0 0 76px; }
+  .stage-head { left: 16px; top: 14px; }
+  .price-display { padding: 8px 16px; }
+  .price-label { font-size: 1.05rem; }
+  .bidder-row { gap: 8px; padding: 10px; }
+  .bidder-icon { width: 30px; height: 30px; }
+  .bidder-bid-btn, .buy-now-btn { min-width: 68px; }
+}

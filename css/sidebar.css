@@ -1,0 +1,13 @@
+.auction-sidebar { display: flex; flex-direction: column; gap: 24px; }
+.balance-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.balance-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: baseline; }
+.b-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-val { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.balance-bar-wrap { grid-column: 1 / -1; height: 6px; background: var(--linea); border-radius: 3px; overflow: hidden; }
+.balance-bar { height: 100%; background: var(--pc); border-radius: 3px; }
+
+.log-section { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.log-list { flex: 1; min-height: 60px; max-height: 320px; overflow-y: auto; margin-top: 4px; }
+.log-item { padding: 7px 0; font-size: 0.95rem; color: var(--cal-2); border-bottom: 1px solid var(--linea); }
+.log-item.won, .log-item.auto { color: var(--cal); }
+@media (min-width: 1101px) { .log-list { max-height: none; } }

@@ -1,0 +1,73 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root { color-scheme: dark; }
+body {
+  font-family: var(--font-body);
+  line-height: 1.4;
+  background: var(--noche);
+  color: var(--cal);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; line-height: 0.9; text-wrap: balance; }
+
+/* Estadio de fondo: a pleno en el inicio, apagado en el resto */
+.estadio {
+  position: fixed; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11,34,25,0.94) 0%, rgba(11,34,25,0.6) 55%, rgba(11,34,25,0.72) 100%),
+    url('../Imagenes/Fondo/cancha.jpg') center 60% / cover;
+  transition: opacity 0.7s ease;
+  animation: encender 1.6s ease-out, acercar 14s var(--salida);
+}
+body:not([data-tab="lobby"]) .estadio { opacity: 0.12; }
+@keyframes encender {
+  0% { filter: brightness(0.15); } 18% { filter: brightness(0.9); } 24% { filter: brightness(0.3); }
+  42% { filter: brightness(1.25); } 50% { filter: brightness(0.7); } 100% { filter: none; }
+}
+@keyframes acercar { from { transform: scale(1.12); } to { transform: none; } }
+
+.btn-primary {
+  padding: 14px 26px;
+  background: var(--oro);
+  color: var(--tinta);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius);
+  box-shadow: 0 5px 0 #a56f0b;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+}
+.btn-primary:hover:not(:disabled) { background: var(--oro-claro); }
+.btn-primary:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 #a56f0b; }
+.btn-primary:disabled { background: var(--tribuna-alta); color: var(--cal-2); box-shadow: none; }
+.btn-secondary { background: var(--tribuna-alta); color: var(--cal); box-shadow: 0 5px 0 #0c2a1e; }
+.btn-secondary:hover:not(:disabled) { background: #275c45; }
+
+.notif {
+  position: fixed; left: 50%; top: 18px; z-index: 1100;
+  width: max-content; max-width: calc(100vw - 32px);
+  background: var(--cal); color: var(--tinta);
+  font-weight: 600;
+  padding: 12px 20px; border-radius: var(--radius);
+  box-shadow: 0 12px 34px rgba(0,0,0,0.45);
+  transform: translate(-50%, -220%); visibility: hidden;
+  transition: transform 0.4s var(--salida), visibility 0.4s;
+}
+.notif.show { transform: translate(-50%, 0); visibility: visible; }
+
+.fx-papelitos { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fx-ball { position: fixed; z-index: 1200; pointer-events: none; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--tribuna-alta) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

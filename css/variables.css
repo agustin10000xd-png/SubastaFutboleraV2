@@ -1,0 +1,22 @@
+/* Estadio de noche: el jugador en subasta a contraluz de los reflectores.
+   Oro = plata y martillo. Cal = líneas y texto. --pc = color de cada jugador, marca lo que es suyo. */
+:root {
+  --noche: #0b2219;
+  --tribuna: #123526;
+  --tribuna-alta: #1d4a37;
+  --cesped: #2b8a4b;
+  --cal: #f4f6ec;
+  --cal-2: #b5cabb;
+  --linea: rgba(244, 246, 236, 0.16);
+  --oro: #f7bd2b;
+  --oro-claro: #ffdc7a;
+  --tinta: #10231a;
+  --roja: #ff7a68;
+
+  --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Sofia Sans', 'Segoe UI', sans-serif;
+
+  --radius: 8px;
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --golpe: cubic-bezier(0.34, 1.5, 0.64, 1);
+}

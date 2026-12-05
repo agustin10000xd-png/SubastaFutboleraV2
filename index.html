@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subasta Futbolera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/tabs.css">
+<link rel="stylesheet" href="css/lobby.css">
+<link rel="stylesheet" href="css/auction.css">
+<link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/trade.css">
+<link rel="stylesheet" href="css/formations.css">
+<link rel="stylesheet" href="css/overlays.css">
+<link rel="stylesheet" href="css/voting.css">
+<link rel="icon" type="image/png" href="icon/logopag.png">
+</head>
+<body data-tab="lobby">
+
+<div class="estadio" aria-hidden="true"></div>
+
+<div id="app">
+  <nav class="tab-bar">
+    <img class="tab-logo" src="icon/logopag.png" alt="">
+    <button class="tab-btn active" data-tab="lobby">Inicio</button>
+    <button class="tab-btn" data-tab="auction" id="btn-auction" disabled>Subasta</button>
+    <button class="tab-btn" data-tab="formations" id="btn-formations" disabled>Formaciones</button>
+  </nav>
+
+  <!-- ══ LOBBY ══ -->
+  <div class="tab-panel active" id="tab-lobby">
+    <div class="lobby-left">
+      <h1 class="lobby-title"><span><b>Subasta</b></span> <span><b>futbolera</b></span></h1>
+
+      <div class="config-row">
+        <div class="field-group">
+          <span class="field-label">Jugadores</span>
+          <div class="stepper">
+            <button type="button" class="count-btn" id="count-minus" aria-label="Disminuir jugadores">−</button>
+            <div class="count-value" id="num-players-value">2</div>
+            <button type="button" class="count-btn" id="count-plus" aria-label="Aumentar jugadores">+</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Presupuesto</span>
+          <div class="stepper">
+            <button type="button" class="count-btn" id="budget-minus" aria-label="Disminuir presupuesto">−</button>
+            <div class="count-value" id="budget-value">500M</div>
+            <button type="button" class="count-btn" id="budget-plus" aria-label="Aumentar presupuesto">+</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Modo de juego</span>
+          <div class="mode-options" id="game-mode-options"></div>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-start" id="start-btn" disabled>Comenzar subasta</button>
+      <div id="loading-msg" class="loading-msg" style="display:none"></div>
+    </div>
+
+    <div id="players-setup" class="players-grid"></div>
+  </div>
+
+  <!-- ══ AUCTION ══ -->
+  <div class="tab-panel" id="tab-auction">
+    <div class="pool-remaining" id="pool-remaining-display"></div>
+
+    <div class="auction-layout">
+      <div class="silhouette-stage">
+        <div class="stage-lights" aria-hidden="true"></div>
+        <div class="stage-head">
+          <h2 id="curr-pos-badge"></h2>
+          <div class="pool-info" id="pool-info-text"></div>
+        </div>
+        <div class="silhouette-wrap" id="sil-wrap"></div>
+        <div class="price-display" id="price-display">
+          <div class="price-label" id="price-leader">Precio base</div>
+          <div class="price-value"><span id="curr-price-display">--</span></div>
+        </div>
+      </div>
+
+      <div class="bid-section">
+        <h3>Pujar por este jugador</h3>
+        <div class="bidders-list" id="bidders-list"></div>
+        <button class="skip-btn" id="skip-btn">Saltar jugador</button>
+        <button class="skip-btn" id="advance-position-btn" style="display:none;">Saltar a la siguiente posición</button>
+      </div>
+
+      <div class="auction-sidebar">
+        <section>
+          <h3>Presupuesto</h3>
+          <div class="balance-list" id="balance-list"></div>
+        </section>
+        <section class="log-section">
+          <h3>Historial</h3>
+          <div class="log-list" id="log-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FORMATIONS ══ -->
+  <div class="tab-panel" id="tab-formations">
+    <div class="formations-head">
+      <h2>Formaciones</h2>
+      <p>Se actualiza tras cada subasta</p>
+    </div>
+    <div class="formations-grid" id="formations-grid"></div>
+  </div>
+</div>
+
+<!-- REVEAL OVERLAY -->
+<div class="reveal-overlay" id="reveal-overlay" role="dialog" aria-modal="true" aria-labelledby="rev-player-name">
+  <div class="rev-lights" aria-hidden="true"></div>
+  <div class="rev-bg-name" id="rev-bg-name" aria-hidden="true"></div>
+  <div class="rev-photo" id="rev-photo-wrap"></div>
+  <div class="rev-flash" aria-hidden="true"></div>
+  <div class="rev-plaque">
+    <svg class="gavel" viewBox="0 0 220 110" aria-hidden="true">
+      <rect x="54" y="46" width="160" height="14" rx="7" fill="#c98a12"/>
+      <rect x="12" y="10" width="48" height="90" rx="5" fill="#f7bd2b"/>
+      <rect x="6" y="20" width="60" height="12" rx="4" fill="#ffdc7a"/>
+      <rect x="6" y="78" width="60" height="12" rx="4" fill="#ffdc7a"/>
+    </svg>
+    <div class="rev-who">
+      <div class="winner-label" id="rev-label"></div>
+      <div class="p-big-name" id="rev-player-name"></div>
+      <div class="player-branding" id="rev-player-branding"></div>
+    </div>
+    <div class="p-price-paid" id="rev-price-paid"></div>
+    <button class="btn-primary" id="reveal-continue">Continuar</button>
+  </div>
+</div>
+
+<!-- FINISH OVERLAY -->
+<div class="finish-overlay" id="finish-overlay">
+  <div class="finish-content">
+    <div id="vote-section"></div>
+    <div id="voting-results" style="display:none;">
+      <div id="voting-summary"></div>
+    </div>
+    <button class="btn-primary play-again-btn" id="play-again-btn" style="display:none;">Jugar de nuevo</button>
+  </div>
+</div>
+
+<!-- TRADE MODAL -->
+<div class="trade-modal" id="trade-modal" style="display:none;">
+  <div class="trade-modal-panel">
+    <div id="trade-content"></div>
+    <div class="trade-modal-actions">
+      <button class="btn-primary" id="trade-done-btn">Completar intercambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif" role="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/data/arquero.js"></script>
+<script src="js/data/lateralDerecho.js"></script>
+<script src="js/data/centralDerecho.js"></script>
+<script src="js/data/centralIzquierdo.js"></script>
+<script src="js/data/lateralIzquierdo.js"></script>
+<script src="js/data/mediocampistaIzquierdo.js"></script>
+<script src="js/data/mediocampistaCentro.js"></script>
+<script src="js/data/mediocampistaDerecho.js"></script>
+<script src="js/data/extremoDerecho.js"></script>
+<script src="js/data/extremoIzquierdo.js"></script>
+<script src="js/data/delanteroCentro.js"></script>
+<script src="js/data/index.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/lobby.js"></script>
+<script src="js/auction.js"></script>
+<script src="js/trade.js"></script>
+<script src="js/formations.js"></script>
+<script src="js/endgame.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

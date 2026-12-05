@@ -1,0 +1,85 @@
+/* ── Martillazo: silueta → jugador revelado. Todo sincronizado con --t (el golpe) ── */
+.reveal-overlay {
+  --t: 0.75s;
+  --tier: var(--cal);
+  --pc: var(--cal);
+  position: fixed; inset: 0; z-index: 100; display: none; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, rgba(11,34,25,0.8), rgba(11,34,25,0.35) 60%, var(--noche)), url('../Imagenes/Fondo/cancha.jpg') center 70% / cover var(--noche);
+}
+.reveal-overlay[data-tier="leyenda"] { --tier: var(--oro); }
+.reveal-overlay[data-tier="retirado"] { --tier: #a9d4ee; }
+.reveal-overlay.show { display: block; animation: fundido 0.25s ease-out; }
+@keyframes fundido { from { opacity: 0; } }
+
+/* Rayos: solo leyendas */
+.rev-lights { display: none; position: absolute; left: 50%; top: 42%; width: 220vmax; height: 220vmax; margin: -110vmax; z-index: -2; background: repeating-conic-gradient(rgba(247,189,43,0.3) 0 9deg, transparent 9deg 18deg); mask: radial-gradient(#000, transparent 55%); }
+[data-tier="leyenda"]:not(.skipped) .rev-lights { display: block; animation: girar 70s linear infinite, fundido 0.5s ease-out var(--t) backwards; }
+
+.rev-bg-name {
+  position: absolute; inset: 0 0 24dvh; z-index: -1; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 900; text-transform: uppercase; white-space: nowrap; line-height: 0.8;
+  font-size: min(62dvh, calc(188vw / var(--len)));
+  color: var(--tier);
+  animation: abrir 0.7s var(--salida) var(--t) backwards;
+}
+@keyframes abrir { from { opacity: 0; transform: scale(1.5); } }
+
+.rev-photo { position: absolute; inset: 5dvh 0 150px; display: flex; justify-content: center; align-items: flex-end; }
+.rev-photo img { height: 100%; max-width: 96vw; object-fit: contain; object-position: bottom; transform-origin: bottom; animation: revelar 1.5s linear; }
+@keyframes revelar {
+  0% { filter: brightness(0); transform: scale(0.95); }
+  50% { filter: brightness(0); transform: none; animation-timing-function: var(--salida); }
+  55% { filter: brightness(2.4); transform: scale(1.05); }
+  100% { filter: brightness(1); transform: none; }
+}
+.skipped .rev-photo img { animation: descartar 0.9s var(--salida) forwards; }
+@keyframes descartar { from { filter: brightness(0) grayscale(1); } to { filter: brightness(0.8) grayscale(1); } }
+
+.rev-flash { position: absolute; inset: 0; background: var(--tier); opacity: 0; pointer-events: none; }
+.show:not(.skipped) .rev-flash { animation: flash 0.5s ease-out var(--t); }
+@keyframes flash { from { opacity: 0.75; } }
+
+.rev-plaque {
+  position: absolute; left: 50%; bottom: 28px; width: min(1120px, calc(100vw - 32px)); translate: -50% 0;
+  display: flex; align-items: center; gap: 32px;
+  padding: 20px 28px;
+  background: var(--noche); border-top: 8px solid var(--pc); border-radius: 0 0 12px 12px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  animation: placa 0.5s var(--salida), golpeada 0.4s ease-out var(--t);
+}
+@keyframes placa { from { transform: translateY(140%); } }
+@keyframes golpeada { 15% { transform: translateY(16px) rotate(-0.5deg); } 45% { transform: translateY(-5px); } 70% { transform: translateY(3px); } }
+.skipped .rev-plaque { animation: placa 0.5s var(--salida); }
+
+.gavel { position: absolute; right: -10px; bottom: calc(100% + 4px); width: 210px; transform-origin: 96% 50%; opacity: 0; animation: martillo 1.5s linear; }
+@keyframes martillo {
+  0% { opacity: 0; transform: rotate(20deg); }
+  12% { opacity: 1; animation-timing-function: ease-out; }
+  36% { opacity: 1; transform: rotate(58deg); animation-timing-function: cubic-bezier(0.7, 0, 1, 1); }
+  50% { opacity: 1; transform: rotate(0deg); }
+  58% { transform: rotate(11deg); }
+  66% { transform: rotate(0deg); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(0deg); }
+}
+.skipped .gavel { display: none; }
+
+.rev-who { flex: 1; min-width: 0; }
+.winner-label { font-size: 1.1rem; font-weight: 600; color: var(--cal-2); }
+.winner-label b { color: var(--pc); }
+.p-big-name { font-family: var(--font-display); font-weight: 900; font-size: clamp(2.2rem, 4.4vw, 3.8rem); line-height: 0.95; text-transform: uppercase; color: var(--tier); }
+.player-branding { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; }
+.player-info-item { display: inline-flex; align-items: center; gap: 8px; }
+.player-info-icon { display: block; height: 24px; max-width: 34px; object-fit: contain; }
+.p-price-paid { font-family: var(--font-display); font-weight: 900; font-size: clamp(3rem, 6vw, 5.4rem); line-height: 0.85; color: var(--oro); }
+.skipped .p-price-paid { display: none; }
+.show:not(.skipped) :is(.winner-label, .p-big-name, .player-branding) { animation: entrar 0.5s var(--salida) calc(var(--t) + 0.08s) backwards; }
+.show .p-price-paid { animation: sello 0.45s var(--golpe) calc(var(--t) + 0.25s) backwards; }
+@keyframes sello { from { opacity: 0; transform: scale(2.2) rotate(-12deg); } }
+
+@media (max-width: 760px) {
+  .rev-plaque { flex-wrap: wrap; gap: 14px 18px; padding: 16px 18px 20px; bottom: 16px; }
+  .rev-plaque .btn-primary { width: 100%; }
+  .rev-photo { bottom: 210px; }
+  .gavel { width: 150px; right: -6px; }
+}

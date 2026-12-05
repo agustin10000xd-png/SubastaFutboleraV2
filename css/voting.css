@@ -1,0 +1,57 @@
+.finish-overlay { position: fixed; inset: 0; z-index: 100; display: none; overflow-y: auto; background: var(--noche); padding: 32px clamp(16px, 3vw, 40px); }
+.finish-overlay.show { display: block; animation: entrar 0.5s var(--salida); }
+.finish-content { position: relative; width: min(1320px, 100%); margin: 0 auto; }
+
+.vote-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 32px; }
+.vote-head h1 { font-size: clamp(2.8rem, 7vw, 5.4rem); }
+.vote-head p { color: var(--cal-2); }
+.vote-steps { display: flex; gap: 5px; margin: 18px 0 28px; }
+.vote-steps i { flex: 1; height: 5px; background: var(--linea); }
+.vote-steps i.done { background: var(--oro); }
+
+.candidates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 340px)); gap: 18px; justify-content: center; }
+.c-card { --pc: var(--cal); display: flex; flex-direction: column; background: var(--tribuna); border-radius: 12px; transition: box-shadow 0.3s; }
+.c-card.leader { box-shadow: 0 0 0 4px var(--oro); }
+.fresh .c-card { animation: repartir 0.55s var(--salida) backwards; animation-delay: calc(var(--i) * 70ms); }
+.c-photo { height: 250px; display: grid; place-items: end center; border-radius: 12px 12px 0 0; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 75%, var(--noche)), color-mix(in srgb, var(--pc) 22%, var(--noche))); font-family: var(--font-display); font-size: 4rem; }
+.c-photo img { display: block; width: 100%; height: 238px; object-fit: contain; object-position: bottom; }
+.c-info { flex: 1; padding: 14px 16px 18px; display: flex; flex-direction: column; }
+.c-owner-tag { font-size: 0.95rem; font-weight: 600; color: var(--pc); }
+.c-name { font-family: var(--font-display); font-weight: 900; font-size: 1.9rem; line-height: 1; text-transform: uppercase; }
+.c-club { color: var(--cal-2); margin-bottom: 12px; }
+.c-bar { height: 8px; margin-top: auto; background: var(--linea); border-radius: 4px; overflow: hidden; }
+.c-bar-fill { height: 100%; background: var(--oro); }
+.c-vote-label { font-size: 0.95rem; color: var(--cal-2); margin: 6px 0 10px; }
+.voter-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.v-chip { width: 42px; height: 42px; border-radius: 50%; opacity: 0.4; transition: opacity 0.2s, transform 0.25s var(--golpe); }
+.v-chip img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.v-chip:hover { opacity: 0.85; }
+.v-chip:active { transform: scale(0.85); }
+.v-chip.active { opacity: 1; box-shadow: 0 0 0 2px var(--tribuna), 0 0 0 4px var(--vc); }
+.v-chip.just img { animation: girar 0.5s var(--salida); }
+.vote-empty { color: var(--cal-2); padding: 12vh 0; text-align: center; }
+.vote-nav { position: sticky; bottom: -32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: -32px; padding: 32px 0 26px; background: linear-gradient(transparent, var(--noche) 35%); }
+
+/* Podio */
+.voting-result-title { text-align: center; font-size: clamp(2.8rem, 7vw, 5.4rem); margin-top: 8px; }
+.podium { display: flex; align-items: flex-end; justify-content: safe center; gap: 10px; min-height: min(600px, 68dvh); padding: 20px 0 28px; overflow-x: auto; }
+.podium-col { flex: 0 1 190px; min-width: 104px; text-align: center; }
+.podium-info { animation: entrar 0.5s var(--salida) calc(var(--d) + 0.45s) backwards; }
+.podium-info img { width: 52px; height: 52px; object-fit: contain; }
+.podium-team-name { font-weight: 700; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium-points { color: var(--cal-2); margin-bottom: 10px; }
+.podium-block { height: var(--h); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 8px; border-radius: 8px 8px 0 0; background: var(--tribuna-alta); transform-origin: bottom; animation: crecer 0.7s var(--salida) var(--d) backwards; }
+@keyframes crecer { from { transform: scaleY(0); } }
+.podium-rank-num { font-family: var(--font-display); font-weight: 900; font-size: 5rem; line-height: 0.85; }
+.podium-gold { background: var(--oro); color: var(--tinta); }
+.podium-silver { background: #cdd8d6; color: var(--tinta); }
+.podium-bronze { background: #cf8a4e; color: var(--tinta); }
+.podium-formation-btn { padding: 9px 12px; border-radius: 6px; background: var(--noche); color: var(--cal); font-weight: 600; font-size: 0.95rem; transition: background 0.2s; }
+.podium-formation-btn:hover { background: #17402f; }
+.play-again-btn { margin: 0 auto; }
+
+@media (max-width: 600px) {
+  .candidates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .c-photo { height: 160px; } .c-photo img { height: 152px; }
+  .c-info { padding: 12px; } .c-name { font-size: 1.5rem; }
+}

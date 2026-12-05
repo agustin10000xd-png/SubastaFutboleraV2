@@ -1,0 +1,36 @@
+.formations-head { margin: 12px 0 24px; }
+.formations-head h2 { font-size: clamp(3rem, 6vw, 5rem); }
+.formations-head p { color: var(--cal-2); margin-top: 8px; }
+
+.voting-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-bottom: 28px; background: var(--cal); color: var(--tinta); border-radius: 12px; animation: entrar 0.6s var(--salida) 0.2s backwards; }
+.voting-cta h3 { font-size: 2.6rem; margin-bottom: 6px; }
+
+.formations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 32px 28px; }
+.formation-card { max-width: 640px; }
+.formation-header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+.formation-header img { width: 38px; height: 38px; object-fit: contain; }
+.p-name-h { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 900; font-size: 2.2rem; line-height: 1.1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-budget { color: var(--cal-2); white-space: nowrap; }
+
+.pitch-visual {
+  container-type: inline-size;
+  position: relative; aspect-ratio: 68 / 84; overflow: hidden; border-radius: 12px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 840' fill='none' stroke='%23f4f6ec' stroke-opacity='.6' stroke-width='3'%3E%3Cpath d='M22 22h636v796H22zM22 420h636M142 22v134h396V22M248 22v48h184V22M142 818V684h396v134M248 818v-48h184v48M276 156a74 74 0 0 0 128 0M276 684a74 74 0 0 1 128 0'/%3E%3Ccircle cx='340' cy='420' r='82'/%3E%3Ccircle cx='340' cy='420' r='3'/%3E%3C/svg%3E") center / 100% 100%,
+    repeating-linear-gradient(180deg, #24773f 0 8.333%, #1e6a37 8.333% 16.666%);
+}
+.pos-slot { position: absolute; transform: translate(-50%, -50%); width: 23cqw; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.05; }
+.slot-circle { width: 11cqw; height: 11cqw; border-radius: 50%; display: grid; place-items: center; border: 2px dashed rgba(244,246,236,0.55); font-family: var(--font-display); font-weight: 800; font-size: 4.4cqw; }
+.slot-circle.filled { width: 17cqw; height: 15.5cqw; border: 0; border-radius: 0; animation: caer 0.55s var(--golpe) backwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes caer { from { opacity: 0; transform: translateY(-60%) scale(1.25); } }
+.slot-circle img { width: 17cqw; height: 15.5cqw; object-fit: contain; object-position: bottom; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.4)); }
+.slot-name { max-width: 100%; padding: 0.3em 0.5em; background: var(--noche); border-top: 3px solid var(--pc); font-weight: 600; font-size: max(10px, 2.7cqw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-name span { color: var(--oro); }
+
+/* Modal de formación (podio) */
+.formation-modal-overlay { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(5,16,11,0.88); opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+.formation-modal-overlay.show { opacity: 1; visibility: visible; }
+.formation-modal { position: relative; width: min(560px, 100%, calc((100dvh - 130px) * 0.81)); transform: translateY(30px); transition: transform 0.4s var(--salida); }
+.formation-modal-overlay.show .formation-modal { transform: none; }
+.formation-modal .formation-header { padding-right: 54px; }
+.formation-modal-close { position: absolute; top: 0; right: 0; width: 42px; height: 42px; border-radius: var(--radius); background: var(--tribuna-alta); font-size: 1.6rem; line-height: 1; }
