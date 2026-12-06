@@ -13,6 +13,59 @@ function updatePlayerCountDisplay() {
   if (plusBtn) plusBtn.disabled = state.numPlayers >= MAX_PLAYERS;
 }
 
+// Jugadores disponibles en un puesto, según el modo (Iconos filtra)
+function availableForPosition(pos) {
+  const f = modeFilter();
+  const all = getDemoPlayersForPosition(pos);
+  return f ? all.filter(f).length : all.length;
+}
+
+// Cuántos se pueden saltar en un puesto sin dejar a nadie sin jugador para comprar
+function skipCapacity(pos) {
+  return availableForPosition(pos) - state.numPlayers;
+}
+
+// Saltos reales de un puesto: lo elegido, recortado por lo que alcanza (∞ = todos menos los que se compran)
+function skipsFor(pos) {
+  return Math.max(0, Math.min(state.maxSkips, skipCapacity(pos)));
+}
+
+// El tope para elegir 3, 4 o 5 lo pone el puesto con menos jugadores
+function minSkipCapacity() {
+  return Math.min(...state.positionOrder.map(skipCapacity));
+}
+
+// Opciones que se pueden elegir: 2 siempre, 3–5 si alcanzan los jugadores, ∞ siempre
+function allowedSkipOptions() {
+  const cap = minSkipCapacity();
+  return SKIP_OPTIONS.filter((v, i) => i === 0 || v === Infinity || v <= cap);
+}
+
+function skipLabel(v) {
+  return v === Infinity ? '∞' : String(v);
+}
+
+function updateSkipsDisplay() {
+  const cap = minSkipCapacity();
+  // Si ya no alcanza para el valor elegido, baja al mayor posible (nunca menos de 2)
+  if (state.maxSkips !== Infinity && state.maxSkips > cap) {
+    state.maxSkips = Math.max(SKIP_OPTIONS[0], ...SKIP_OPTIONS.filter(v => v !== Infinity && v <= cap));
+  }
+  const opts = allowedSkipOptions();
+  const i = opts.indexOf(state.maxSkips);
+  const valueEl = document.getElementById('skips-value');
+  const minusBtn = document.getElementById('skips-minus');
+  const plusBtn = document.getElementById('skips-plus');
+  if (valueEl) {
+    valueEl.textContent = skipLabel(state.maxSkips);
+    valueEl.title = state.maxSkips === Infinity
+      ? 'En cada puesto se pueden saltar todos menos los que hacen falta para que cada uno compre'
+      : `Hasta ${state.maxSkips} saltos en cada puesto`;
+  }
+  if (minusBtn) minusBtn.disabled = i <= 0;
+  if (plusBtn) plusBtn.disabled = i >= opts.length - 1;
+}
+
 function updateBudgetDisplay() {
   const valueEl = document.getElementById('budget-value');
   const minusBtn = document.getElementById('budget-minus');
@@ -73,6 +126,7 @@ function renderPlayerSetup() {
   });
 
   updatePlayerCountDisplay();
+  updateSkipsDisplay();
   updateStartBtn();
 }
 
@@ -147,6 +201,17 @@ function initLobbyEvents() {
     console.error('lobby init: budget-plus no encontrado');
   }
 
+  const skipsMinusBtn = document.getElementById('skips-minus');
+  const skipsPlusBtn  = document.getElementById('skips-plus');
+  const stepSkips = d => {
+    const opts = allowedSkipOptions();
+    const i = opts.indexOf(state.maxSkips) + d;
+    if (i >= 0 && i < opts.length) state.maxSkips = opts[i];
+    updateSkipsDisplay();
+  };
+  if (skipsMinusBtn) skipsMinusBtn.addEventListener('click', () => stepSkips(-1));
+  if (skipsPlusBtn)  skipsPlusBtn.addEventListener('click', () => stepSkips(1));
+
   updateBudgetDisplay();
   renderModePicker();
   renderPlayerSetup();
@@ -179,6 +244,7 @@ function renderModePicker() {
     btn.addEventListener('click', () => {
       state.gameMode = btn.dataset.mode;
       renderModePicker();
+      updateSkipsDisplay();
     });
   });
 }
@@ -188,7 +254,8 @@ async function startGame() {
   try {
     console.log('startGame called', { numPlayers: state.numPlayers, demoMode: state.demoMode });
     const n = state.numPlayers;
-    const needed = n + 2; // pool size per position
+    const needed = n + 2; // mínimo por puesto: uno para cada uno + los 2 saltos fijos
+    const apiNeeded = n + (state.maxSkips === Infinity ? 5 : state.maxSkips);
 
     const leagueSelect  = document.getElementById('league-select');
     const seasonSelect  = document.getElementById('season-select');
@@ -241,7 +308,7 @@ async function startGame() {
     loadMsg.textContent = 'Cargando jugadores de demo...';
     state.pool = {};
     for (const pos of state.positionOrder) {
-      state.pool[pos] = buildPool(pos, needed);
+      state.pool[pos] = buildPool(pos, n + skipsFor(pos));
     }
     loadMsg.textContent = '✓ ¡Listo!';
     setTimeout(() => { loadMsg.style.display = 'none'; launchAuction(); }, 400);
@@ -253,7 +320,7 @@ async function startGame() {
     for (const pos of state.positionOrder) {
       loadMsg.textContent = `Cargando ${getPosLabel(pos)}...`;
       try {
-        const players = await fetchPlayersFromAPI(pos, leagueId, season, apiKey, needed);
+        const players = await fetchPlayersFromAPI(pos, leagueId, season, apiKey, apiNeeded);
         if (players.length === 0) throw new Error('No players returned');
         state.pool[pos] = players.map(p => ({ ...p, basePrice: basePrice() }));
       } catch (e) {
@@ -261,7 +328,7 @@ async function startGame() {
         failed = true;
         showNotif('Error con la API — usando datos de demo', 3000);
         const all = shuffleArray([...getDemoPlayersForPosition(pos)]);
-        state.pool[pos] = all.slice(0, needed).map(p => ({ ...p, basePrice: basePrice() }));
+        state.pool[pos] = all.slice(0, apiNeeded).map(p => ({ ...p, basePrice: basePrice() }));
       }
     }
     loadMsg.textContent = failed ? '⚠ Usando demo por error de API' : '✓ Jugadores cargados';

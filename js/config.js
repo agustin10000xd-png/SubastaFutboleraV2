@@ -25,6 +25,8 @@ const EXTEND_SECS = 15;
 const MAX_EXTENSIONS = 2;
 const BUY_NOW_PREMIUM = 0;
 const MIN_PLAYERS = 2;
+// Saltos por puesto: mínimo 2, de a uno hasta 5, o ilimitado
+const SKIP_OPTIONS = [2, 3, 4, 5, Infinity];
 const MAX_PLAYERS = 10;
 
 const GAME_MODES = {

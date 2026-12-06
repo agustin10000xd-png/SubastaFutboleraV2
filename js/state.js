@@ -25,6 +25,7 @@ let state = {
   votingFinished: false,
   currentVotePositionIdx: 0,
   gameMode: 'normal',
+  maxSkips: 2,
 };
 
 // Accesores

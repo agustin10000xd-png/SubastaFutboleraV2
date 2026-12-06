@@ -106,6 +106,11 @@ function canAnyoneAffordCurrentPlayer() {
   });
 }
 
+// Saltos permitidos en un puesto: lo que sobra del pool después de que cada uno compre
+function skipLimit(pos) {
+  return Math.max(0, (state.pool[pos] || []).length - state.players.length);
+}
+
 function getAdvancePositionLabel() {
   if (state.currentPosIdx >= state.positionOrder.length - 1) return 'Terminar subasta';
   return `Pasar a ${getPosLabel(state.positionOrder[state.currentPosIdx + 1])}`;
@@ -143,10 +148,11 @@ function renderAuction() {
   const skipCount = state.positionSkips[pos] || 0;
   const noOneCanAfford = !!player && !canAnyoneAffordCurrentPlayer();
 
-  skipBtn.disabled    = state.currentLeader !== null || !player || skipCount >= 2;
-  skipBtn.textContent = skipCount >= 2
+  const skipsLeft = skipLimit(pos) - skipCount;
+  skipBtn.disabled    = state.currentLeader !== null || !player || skipsLeft <= 0;
+  skipBtn.textContent = skipsLeft <= 0
     ? 'Límite de saltos alcanzado'
-    : 'Saltar jugador (nadie oferta)';
+    : `Saltar jugador (${skipsLeft === 1 ? 'queda 1 salto' : `quedan ${skipsLeft} saltos`})`;
 
   advanceBtn.style.display = noOneCanAfford && state.currentLeader === null ? 'block' : 'none';
   advanceBtn.textContent = getAdvancePositionLabel();
@@ -250,7 +256,7 @@ function resolveAuction() {
   if (state.currentLeader === null) {
     const skipCount = state.positionSkips[pos] || 0;
 
-    if (skipCount < 2) {
+    if (skipCount < skipLimit(pos)) {
       state.positionSkips[pos] = skipCount + 1;
       addLog({ type: 'skip', playerName: playerData.name });
       showNotif(`${playerData.name} saltado — nadie ofertó`);
@@ -470,7 +476,7 @@ document.getElementById('skip-btn').addEventListener('click', () => {
   const pos       = currentPos();
   const skipCount = state.positionSkips[pos] || 0;
   if (state.currentLeader !== null) { showNotif('Ya hay una oferta activa — el timer continúa'); return; }
-  if (skipCount >= 2)               { showNotif('Ya alcanzaste el límite de 2 saltos en esta posición'); return; }
+  if (skipCount >= skipLimit(pos)) { showNotif(`Ya usaron los ${skipLimit(pos)} saltos de este puesto`); return; }
   clearInterval(state.timerInterval);
   const player = currentPlayerData();
   if (!player) return;
